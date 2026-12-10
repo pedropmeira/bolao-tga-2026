@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolão The Game Awards 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f3fd1,#0b1650);--paper:light-dark(#ffffff,#151a2e);--ink:light-dark(#14161f,#eef0f7);--mute:light-dark(#5b6072,#9aa1b8);--line:light-dark(#d9dce6,#2a3150);--pick:#ffd400;--pickInk:#1a1400;--ok:#14a05a;--bad:#d7263d;--win:light-dark(#1f3fd1,#7d95ff);--me:light-dark(#fff6bf,#2c2a12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+.in{max-width:1320px;margin:0 auto}
+.top{padding:clamp(20px,3vw,40px) max(4vw,16px) 0;color:#fff}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0}
+.top p{margin:6px 0 0;opacity:.85}
+.login{background:var(--paper);color:var(--ink);border-radius:14px;padding:14px 16px;margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.login label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);font-weight:600;gap:4px;flex:1 1 180px}
+.login input{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);min-height:44px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--pick);color:var(--pickInk);font-weight:700}
+.btn.g{background:var(--line);color:var(--ink)}
+.login .msg{flex-basis:100%;font-size:14px;color:var(--bad);margin:0}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#fff;margin-top:14px}
+.who b{font-size:18px}.who button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:10px;padding:6px 12px;min-height:40px}
+.board{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px max(4vw,16px);border-bottom:1px solid rgba(255,255,255,.15)}
+.bin{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:var(--paper);color:var(--ink);border-radius:12px;padding:6px 14px;display:flex;flex-direction:column;min-width:92px}
+.chip b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px;line-height:1.1;white-space:nowrap}
+.chip span{font-size:13px;color:var(--mute)}
+.chip.main{background:var(--pick);color:var(--pickInk)}.chip.main span{color:#4a3d00}
+.modes{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px;gap:4px}
+.modes button{border:0;border-radius:999px;padding:10px 16px;min-height:44px;background:transparent;color:#fff;font-weight:600}
+.modes button[aria-pressed=true]{background:#fff;color:#14161f}
+.tools{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.tools button{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:10px;padding:8px 14px;min-height:44px;font-size:14px}
+.tools button.on{background:#fff;color:#14161f}
+.hint{margin-top:8px;color:#fff;font-size:14px;opacity:.95}
+.sync{font-weight:600}
+.viewing{background:var(--pick);color:var(--pickInk);border-radius:10px;padding:8px 12px;margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
+.viewing button{border:0;background:#1a1400;color:var(--pick);border-radius:8px;padding:6px 12px;min-height:40px;font-weight:700}
+.admin{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:#fff;font-size:14px}
+.admin input{font-size:16px;padding:8px 10px;border-radius:10px;border:0;min-height:40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1>Bolão · The Game Awards 2026</h1>
+  <p>31 categorias, um palpite por categoria, 10 pontos por acerto. Palpites fecham hoje, 10/12, às 21h30 (Brasília).</p>
+  <form class="login" id="login">
+    <label>Seu nome<input id="lName" maxlength="40" autocomplete="nickname" required></label>
+    <label>PIN de 4 números<input id="lPin" inputmode="numeric" pattern="\d{4}" maxlength="4" required></label>
+    <button class="btn" type="submit">Entrar / criar cartela</button>
+    <p class="msg" id="lMsg">Use sempre o mesmo nome e PIN para voltar à sua cartela em qualquer aparelho.</p>
+  </form>
+  <div class="who" id="who" hidden><span>Jogando como <b id="wName"></b></span><button id="logout" type="button">Trocar de jogador</button></div>
+</div></header>
+
+<div class="board"><div class="in">
+  <div class="bin">
+    <div class="score">
+      <div class="chip main"><b id="pts">0 pts</b><span>de <i id="max">310</i> possíveis</span></div>
+      <div class="chip"><b id="hits">0</b><span>acertos</span></div>
+      <div class="chip"><b id="picks">0/31</b><span>palpites</span></div>
+      <div class="chip"><b id="done">0/31</b><span>conferidas</span></div>
+    </div>
+    <div class="modes" role="group" aria-label="Modo">
+      <button id="mPick" aria-pressed="true">Cartela</button>
+      <button id="mWin" aria-pressed="false" hidden>Marcar vencedores</button>
+    </div>
+  </div>
+  <div class="admin" id="adminBox" hidden>Senha de administrador: <input id="aPw" type="password" autocomplete="current-password"> <span id="aMsg"></span></div>
+  <div class="viewing" id="viewing" hidden><span id="vTxt"></span><button id="vBack" type="button">Voltar para a minha</button></div>
+  <div class="tools" id="filters"></div>
+  <div class="hint"><span id="lock"></span> <span id="hint"></span></div>
+  <div class="hint sync" id="sync">Carregando…</div>
+</div></div>
+
+<style>
+.rank{padding:18px max(4vw,16px) 0}
+.rk{background:var(--paper);border-radius:14px;padding:14px 16px}
+.rk h2{font-size:24px;margin:0 0 4px}
+.rk p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.rk table{width:100%;border-collapse:collapse;font-size:15px}
+.rk th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}
+.rk td{padding:6px;border-bottom:1px solid var(--line)}
+.rk .r{text-align:right;white-space:nowrap}
+.rk tr.me td{background:var(--me)}
+.rk .pos{font-family:Anton,Impact,sans-serif;font-size:18px;width:2.2em}
+.rk .see{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:4px 10px;min-height:36px;font-size:14px}
+.rk .empty{color:var(--mute);padding:8px 0}
+</style>
+<section class="rank"><div class="in rk"><h2>Ranking do bolão</h2><p>Atualiza sozinho a cada 20 segundos. Toque em "Ver" para abrir a cartela de alguém.</p><div id="rank"><div class="empty">Carregando…</div></div></div></section>
+
+<style>
+.wrap{padding:18px max(4vw,16px) 40px}
+.grid{columns:3 340px;column-gap:16px}
+.card{break-inside:avoid;background:var(--paper);border-radius:14px;margin:0 0 16px;padding:14px 14px 12px;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.18);border-top:6px dotted var(--bg)}
+.card h2{font-size:22px;line-height:1.1;margin:0;padding-right:70px}
+.card .en{font-size:13px;color:var(--mute);margin:2px 0 10px}
+.card ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.opt{width:100%;text-align:left;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:9px 12px;min-height:44px;display:flex;gap:10px;align-items:center}
+.opt .n{flex:1}.opt small{display:block;color:var(--mute);font-size:13px}
+.opt .tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.opt.pk{background:var(--pick);border-color:var(--pick);color:var(--pickInk)}.opt.pk small{color:#4a3d00}
+.opt.pk .tag.t1{background:#1a1400;color:var(--pick)}
+.opt.wn{border:2px solid var(--win)}.opt .tag.t2{background:var(--win);color:#fff}
+.opt.pk.wn{background:var(--ok);border-color:var(--ok);color:#fff}.opt.pk.wn small{color:#e4ffef}
+.opt.pk.wn .tag{background:#fff;color:var(--ok)}
+.crowd{font-size:12px;color:var(--mute);white-space:nowrap}.opt.pk .crowd{color:#4a3d00}.opt.pk.wn .crowd{color:#e4ffef}
+.stamp{position:absolute;top:12px;right:12px;font-family:Anton,Impact,sans-serif;font-size:18px;border:3px solid;border-radius:8px;padding:2px 8px;transform:rotate(8deg)}
+.stamp.ok{color:var(--ok)}.stamp.bad{color:var(--bad)}.stamp.wait{color:var(--mute);border-style:dashed;transform:none;font-size:14px}
+.ro .opt{cursor:default}
+.foot{color:#fff;opacity:.85;font-size:13px;padding:0 max(4vw,16px) 40px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14161f;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:600px){.chip{min-width:0;flex:1}.chip b{font-size:22px}.modes{width:100%}.modes button{flex:1}.board{position:static}.rk .hide{display:none}}
+</style>
+<main class="wrap"><div class="in grid" id="grid"></div></main>
+<p class="foot in">Indicados oficiais anunciados em 17/11/2026; Players' Voice com os 5 finalistas da votação popular.</p>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+// >>> COLE AQUI a URL do App da Web do Apps Script (termina em /exec)
+const API_URL = 'COLE_AQUI_A_URL_DO_APPS_SCRIPT';
+
+const G = [
+["Principais", "Jogo do Ano", "Game of the Year", ["007 First Light", "CONTROL Resonant", "Grand Theft Auto VI", "The Legend of Zelda: Ocarina of Time", "Phantom Blade Zero", "Resident Evil Requiem"]],
+["Principais", "Melhor Direção de Jogo", "Best Game Direction", ["CONTROL Resonant", "Grand Theft Auto VI", "Phantom Blade Zero", "PRAGMATA", "Resident Evil Requiem"]],
+["Principais", "Melhor Narrativa", "Best Narrative", ["007 First Light", "The Blood of Dawnwalker", "CONTROL Resonant", "Grand Theft Auto VI", "Resident Evil Requiem"]],
+["Principais", "Melhor Direção de Arte", "Best Art Direction", ["CONTROL Resonant", "Grand Theft Auto VI", "MOUSE: P.I. for Hire", "The Legend of Zelda: Ocarina of Time", "Phantom Blade Zero"]],
+["Principais", "Melhor Trilha Sonora e Música", "Best Score and Music", ["Ace Combat 8: Wings of Theve", "Grand Theft Auto VI", "Mixtape", "The Legend of Zelda: Ocarina of Time", "Phantom Blade Zero"]],
+["Principais", "Melhor Design de Áudio", "Best Audio Design", ["Ace Combat 8: Wings of Theve", "CONTROL Resonant", "Grand Theft Auto VI", "Resident Evil Requiem", "Star Wars: Galactic Racer"]],
+["Principais", "Melhor Atuação", "Best Performance", ["Angela Sant'albo|Resident Evil Requiem", "Liam McIntyre|Marvel's Wolverine", "Manni L. Perez|Grand Theft Auto VI", "Patrick Gibson|007 First Light", "Rahul Kohli|Saros"]],
+["Principais", "Players' Voice (voto popular)", "Players' Voice", ["Grand Theft Auto VI", "PRAGMATA", "Resident Evil Requiem", "The Legend of Zelda: Ocarina of Time", "Wuthering Waves"]],
+["Impacto e serviço", "Inovação em Acessibilidade", "Innovation in Accessibility", ["Assassin's Creed Black Flag Resynced", "Forza Horizon 6", "Gears of War: E-Day", "Marvel's Wolverine", "Rhythm Heaven Groove"]],
+["Impacto e serviço", "Games for Impact", "Games for Impact", ["Big Walk", "Cairn", "Forever Ago", "Life is Strange: Reunion", "Lily's World XD", "Mixtape"]],
+["Impacto e serviço", "Melhor Jogo Contínuo", "Best Ongoing Game", ["ARC Raiders", "Final Fantasy XIV", "Fortnite", "No Man's Sky", "The Witcher 3: Wild Hunt"]],
+["Impacto e serviço", "Melhor Suporte à Comunidade", "Best Community Support", ["Crimson Desert", "Helldivers II", "No Man's Sky", "The Witcher 3: Wild Hunt", "Warframe"]],
+["Indie e plataformas", "Melhor Jogo Independente", "Best Independent Game", ["Big Walk", "Cairn", "Denshattack!", "Mewgenics!", "Mina the Hollower"]],
+["Indie e plataformas", "Melhor Estreia Indie", "Best Debut Indie Game", ["Dressmaker", "Esoteric Ebb", "Orbitals", "REPLACED", "Silver Pines"]],
+["Indie e plataformas", "Melhor Jogo Mobile", "Best Mobile Game", ["Arknights: Endfield", "Monster Hunter Outlanders", "Neverness to Everness", "Pokémon Champions", "Where Winds Meet"]],
+["Indie e plataformas", "Melhor VR / AR", "Best VR / AR", ["Forefront", "Into the Radius 2", "Little Nightmares VR: Altered Echoes", "TMNT: Empire City", "Thief VR: Legacy of Shadow"]],
+["Gêneros", "Melhor Jogo de Ação", "Best Action Game", ["Ace Combat 8: Wings of Theve", "Gears of War: E-Day", "Onimusha: Way of the Sword", "Phantom Blade Zero", "Saros"]],
+["Gêneros", "Melhor Ação / Aventura", "Best Action / Adventure", ["007 First Light", "CONTROL Resonant", "Grand Theft Auto VI", "PRAGMATA", "Resident Evil Requiem", "The Legend of Zelda: Ocarina of Time"]],
+["Gêneros", "Melhor RPG", "Best Role-Playing", ["The Blood of Dawnwalker", "Final Fantasy Resonance", "Fire Emblem: Fortune's Weave", "Monster Hunter Stories 3: Twisted Reflection", "Trails in the Sky 2nd Chapter"]],
+["Gêneros", "Melhor Jogo de Luta", "Best Fighting", ["2XKO", "Avatar Legends: The Fighting Game", "Invincible VS", "MARVEL Tokon: Fighting Souls", "My Hero Academia: All's Justice"]],
+["Gêneros", "Melhor Jogo para a Família", "Best Family", ["Big Walk", "LEGO Batman: Legacy of the Dark Knight", "Nintendo Switch Sports Resort", "Pokémon Pokopia", "Yoshi and the Mysterious Book"]],
+["Gêneros", "Melhor Simulação / Estratégia", "Best Sim / Strategy", ["Mewgenics!", "Planet Zoo 2", "Pokémon Pokopia", "Slay the Spire 2", "Star Wars Zero Company"]],
+["Gêneros", "Melhor Esporte / Corrida", "Best Sports / Racing", ["EA Sports FC 27", "Forza Horizon 6", "Nintendo Switch Sports Resort", "Screamer", "Star Wars: Galactic Racer"]],
+["Gêneros", "Melhor Multiplayer", "Best Multiplayer", ["Big Walk", "Call of Duty: Modern Warfare 4", "Gears of War: E-Day", "Marathon", "Meccha Chameleon", "Orbitals"]],
+["Mídia e criadores", "Melhor Adaptação", "Best Adaptation", ["Cyberpunk: Edgerunners 2", "Fallout (2ª temporada)", "Mortal Kombat II", "Resident Evil (filme)", "The Super Mario Galaxy Movie"]],
+["Mídia e criadores", "Melhor Criação de Usuário", "Best User Creation", ["A Dream of Silence: Revamped|Baldur's Gate III", "Create Aeronautics|Minecraft", "Nopixel V|GTA Online", "Star Wars Droid Tycoon|Fortnite", "TTK|Roblox"]],
+["Mídia e criadores", "Criador de Conteúdo do Ano", "Content Creator of the Year", ["CDawg", "Cellbit", "iShowSpeed", "LilSimsie", "OhnePixel"]],
+["Mídia e criadores", "Jogo Mais Aguardado", "Most Anticipated Game", ["Fable", "Final Fantasy VII Revelation", "God of War Laufey", "Resident Evil Veronica", "The Witcher IV"]],
+["Esports", "Melhor Atleta de Esports", "Best Esports Athlete", ["Chovy|Gen.G", "Donk|Team Spirit", "Erde|LOUD", "Yatoro|Team Spirit", "ZywOo|Team Vitality"]],
+["Esports", "Melhor Jogo de Esports", "Best Esports Game", ["Counter-Strike 2", "Dota 2", "League of Legends", "Mobile Legends: Bang Bang", "VALORANT"]],
+["Esports", "Melhor Time de Esports", "Best Esports Team", ["Gen.G|League of Legends", "LOUD|VALORANT", "Team Falcons|Counter-Strike 2", "Team Falcons|Rocket League", "Team Spirit|Dota 2", "Team Vitality|Counter-Strike 2"]]
+];
+const N=G.length,K='tga2026-bolao';
+let LOCK=Date.UTC(2026,11,11,0,30);
+let st={nome:'',pin:'',p:{},mode:'p',f:'Todas',view:null};
+try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s)st={...st,...s,view:null}}catch(e){}
+let W={},players=[],online=API_URL.startsWith('https://');
+const isAdmin=location.hash==='#admin';
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({nome:st.nome,pin:st.pin,p:st.p,f:st.f}))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=o=>{const r={};if(o&&typeof o==='object')for(const k in o){const v=+o[k];if(Number.isInteger(+k)&&+k>=0&&+k<N&&Number.isInteger(v)&&v>=0&&v<G[+k][3].length)r[k]=v}return r};
+const groups=['Todas',...new Set(G.map(g=>g[0]))];
+const locked=()=>Date.now()>=LOCK;
+const logged=()=>!!st.nome;
+const sync=t=>$('sync').textContent=t;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+async function api(body){
+  const r=body?await fetch(API_URL,{method:'POST',body:JSON.stringify(body)}):await fetch(API_URL+'?t='+Date.now());
+  const j=await r.json();if(!j.ok)throw new Error(j.erro||'Erro');return j;
+}
+
+function shown(){if(st.view){const pl=players.find(x=>x.nome===st.view);return pl?clean(pl.picks):{}}return st.p}
+function filters(){
+  $('filters').innerHTML=groups.map(g=>`<button data-f="${esc(g)}" class="${st.f===g?'on':''}">${esc(g)}</button>`).join('')+`<button data-a="copy">Copiar palpites</button>`;
+}
+function crowd(){const c={};for(const pl of players){const p=clean(pl.picks);for(const k in p){(c[k]=c[k]||{})[p[k]]=(c[k][p[k]]||0)+1}}return c}
+function render(){
+  $('login').hidden=logged();$('who').hidden=!logged();$('wName').textContent=st.nome;
+  $('mWin').hidden=!isAdmin;$('adminBox').hidden=!(isAdmin&&st.mode==='w');
+  $('mPick').setAttribute('aria-pressed',st.mode==='p');$('mWin').setAttribute('aria-pressed',st.mode==='w');
+  $('viewing').hidden=!st.view;$('vTxt').textContent=st.view?'Vendo a cartela de '+st.view+' (só leitura)':'';
+  $('lock').textContent=locked()?'Palpites encerrados (o show começou às 21h30).':'Palpites abertos até hoje, 21h30 (Brasília).';
+  $('hint').textContent=st.mode==='w'?'Toque no vencedor de cada categoria; todo mundo vê na hora.':st.view?'':!logged()?'Entre com nome e PIN para salvar sua cartela.':locked()?'':'Toque no indicado em que você aposta. Toque de novo para desmarcar.';
+  const P=st.mode==='w'?{}:shown(),cw=crowd(),ro=st.view||st.mode==='p'&&(locked()||!logged());
+  $('grid').className='in grid'+(ro?' ro':'');
+  $('grid').innerHTML=G.map((g,i)=>{
+    if(st.f!=='Todas'&&g[0]!==st.f)return'';
+    const p=P[i],w=W[i];
+    let stamp='';
+    if(st.mode==='p'){if(w!=null&&p!=null)stamp=p===w?'<span class="stamp ok">+10</span>':'<span class="stamp bad">X</span>';else if(w!=null)stamp='<span class="stamp bad">sem palpite</span>';else if(p!=null)stamp='<span class="stamp wait">aguardando</span>'}
+    return `<section class="card"><h2>${esc(g[1])}</h2><div class="en">${esc(g[2])} · ${g[3].length} indicados</div><ol>${g[3].map((o,j)=>{
+      const [n,s]=o.split('|');const c=(p===j?' pk':'')+(w===j?' wn':'');
+      const tag=p===j&&w===j?'<span class="tag">acertou</span>':p===j?'<span class="tag t1">palpite</span>':w===j?'<span class="tag t2">vencedor</span>':'';
+      const k=cw[i]&&cw[i][j]?`<span class="crowd">${cw[i][j]} ${cw[i][j]>1?'palpites':'palpite'}</span>`:'';
+      return `<li><button class="opt${c}" data-c="${i}" data-o="${j}"><span class="n">${esc(n)}${s?`<small>${esc(s)}</small>`:''}</span>${k}${tag}</button></li>`}).join('')}</ol>${stamp}</section>`;
+  }).join('');
+  let hits=0,pk=0,dn=0,left=0;const S=shown();
+  for(let i=0;i<N;i++){const p=S[i],w=W[i];if(p!=null)pk++;if(w!=null)dn++;if(p!=null&&p===w)hits++;if(w==null&&p!=null)left++}
+  $('pts').textContent=hits*10+' pts';$('hits').textContent=hits;$('picks').textContent=pk+'/'+N;$('done').textContent=dn+'/'+N;$('max').textContent=(hits+left)*10;
+  rank();
+}
+function rank(){
+  if(!online){$('rank').innerHTML='<div class="empty">Ranking indisponível: a página ainda não foi ligada à planilha (veja o README).</div>';return}
+  const rows=players.map(pl=>{const p=clean(pl.picks);let h=0,n=0;for(const k in p){n++;if(W[k]===p[k])h++}return{nome:pl.nome,h,n}}).filter(r=>r.n>0).sort((a,b)=>b.h-a.h||b.n-a.n||a.nome.localeCompare(b.nome));
+  if(!rows.length){$('rank').innerHTML='<div class="empty">Ninguém salvou palpites ainda.</div>';return}
+  let pos=0,last=null;const me=st.nome.toLowerCase();
+  $('rank').innerHTML=`<table><thead><tr><th>#</th><th>Jogador</th><th class="r">Acertos</th><th class="r hide">Palpites</th><th class="r">Pontos</th><th></th></tr></thead><tbody>${rows.map((r,i)=>{if(r.h!==last){pos=i+1;last=r.h}
+    return `<tr class="${r.nome.toLowerCase()===me?'me':''}"><td class="pos">${pos}</td><td>${esc(r.nome)}</td><td class="r">${r.h}</td><td class="r hide">${r.n}/${N}</td><td class="r"><b>${r.h*10} pts</b></td><td class="r"><button class="see" data-v="${esc(r.nome)}">Ver</button></td></tr>`}).join('')}</tbody></table>`;
+}
+
+// carregar e atualizar
+let busy=false,dirty=false,timer=null;
+async function refresh(){
+  if(!online)return;
+  try{const j=await api();players=Array.isArray(j.players)?j.players:[];W=clean(j.winners);if(j.lock)LOCK=+j.lock;
+    if(logged()&&!busy&&!dirty&&!timer){const me=players.find(x=>x.nome.toLowerCase()===st.nome.toLowerCase());if(me){st.p=clean(me.picks);save()}}
+    if(!busy&&!timer)sync(logged()?'Cartela salva na planilha ✓':'Conectado.');
+    render();
+  }catch(e){sync('Sem conexão com a planilha agora. Tentando de novo…')}
+}
+async function push(){
+  if(busy){dirty=true;return}
+  busy=true;sync('Salvando…');
+  try{await api({action:'save',nome:st.nome,pin:st.pin,picks:st.p});sync('Cartela salva na planilha ✓')}
+  catch(e){sync('Não salvou: '+e.message+' (seus palpites estão guardados neste aparelho).')}
+  busy=false;if(dirty){dirty=false;push()}else refresh();
+}
+const queuePush=()=>{save();render();if(!online){sync('Modo local: palpites salvos só neste navegador.');return}clearTimeout(timer);timer=setTimeout(()=>{timer=null;push()},700)};
+
+let wBusy=false,wDirty=false;
+async function pushW(){
+  if(wBusy){wDirty=true;return}wBusy=true;$('aMsg').textContent='Salvando…';
+  try{await api({action:'winners',senha:$('aPw').value,winners:W});$('aMsg').textContent='Vencedores salvos ✓';try{sessionStorage.setItem('tgaAdm',$('aPw').value)}catch(e){}}
+  catch(e){$('aMsg').textContent=e.message}
+  wBusy=false;if(wDirty){wDirty=false;pushW()}
+}
+
+// eventos
+$('login').addEventListener('submit',async e=>{
+  e.preventDefault();const nome=$('lName').value.trim().replace(/\s+/g,' '),pin=$('lPin').value.trim();
+  if(!/^\d{4}$/.test(pin)){$('lMsg').textContent='O PIN precisa ter 4 números.';return}
+  if(!online){st.nome=nome;st.pin=pin;save();render();return}
+  $('lMsg').textContent='Entrando…';
+  try{const j=await api({action:'login',nome,pin});st.nome=j.nome||nome;st.pin=pin;
+    const local=Object.keys(st.p).length;const remote=clean(j.picks);
+    if(j.novo){save();render();toast('Cartela criada para '+st.nome);if(local)queuePush()}
+    else{st.p=remote;save();render();toast('Bem-vindo de volta, '+st.nome)}
+    refresh();
+  }catch(err){$('lMsg').textContent=err.message}
+});
+$('logout').onclick=()=>{st.nome='';st.pin='';st.p={};st.view=null;save();render()};
+$('mPick').onclick=()=>{st.mode='p';render()};
+$('mWin').onclick=()=>{st.mode='w';st.view=null;render()};
+$('vBack').onclick=()=>{st.view=null;render()};
+$('rank').addEventListener('click',e=>{const b=e.target.closest('.see');if(!b)return;const n=b.dataset.v;st.mode='p';st.view=n.toLowerCase()===st.nome.toLowerCase()?null:n;render();window.scrollTo({top:$('grid').offsetTop-140,behavior:'smooth'})});
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.c,j=+b.dataset.o;
+  if(st.mode==='w'){if(!$('aPw').value){toast('Digite a senha de administrador');return}if(W[i]===j)delete W[i];else W[i]=j;render();pushW();return}
+  if(st.view)return;
+  if(!logged()){toast('Entre com seu nome e PIN primeiro');$('lName').focus();return}
+  if(locked()){toast('Palpites encerrados às 21h30');return}
+  if(st.p[i]===j)delete st.p[i];else st.p[i]=j;queuePush();
+});
+$('filters').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.f){st.f=b.dataset.f;save();filters();render();return}
+  if(b.dataset.a==='copy'){const S=shown();let hits=0;
+    const txt=G.map((g,i)=>{const p=S[i],w=W[i];if(p!=null&&p===w)hits++;const nm=p!=null?g[3][p].split('|')[0]:'—';const r=w!=null?(p===w?' ✔':' ✘ ('+g[3][w].split('|')[0]+')'):'';return g[1]+': '+nm+r}).join('\n');
+    navigator.clipboard.writeText('Palpites TGA 2026 · '+(st.view||st.nome||'eu')+'\n'+txt+'\n\nPontos: '+hits*10).then(()=>toast('Palpites copiados')).catch(()=>toast('Não foi possível copiar'))}
+});
+try{const a=sessionStorage.getItem('tgaAdm');if(a)$('aPw').value=a}catch(e){}
+
+filters();render();
+if(online){refresh();setInterval(refresh,20000)}else sync('Modo local: a página ainda não foi ligada à planilha (veja o README).');
+setInterval(()=>{if(!busy)render()},60000);
+}
+</script>
+</body>
+</html>
